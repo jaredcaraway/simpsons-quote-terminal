@@ -61,8 +61,7 @@ $(function(){
   }
   
   function tweetifyQuote(data) {
-    var quote = encodeURI(data[0].quote + "\n\n-" + data[0].character);
-    return quote;
+    return encodeURIComponent(data[0].quote + "\n\n-" + data[0].character);
   }
   
   function showTweetButton() {
