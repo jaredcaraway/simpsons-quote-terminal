@@ -1,3 +1,33 @@
+// Keep the terminal quote intact. Reserve room for the attribution and ellipsis.
+function quoteForPost(entry) {
+  // Count wide characters conservatively, including emoji and CJK text.
+  function weight(text) {
+    return Array.from(text).reduce(function(total, char) {
+      var n = char.codePointAt(0);
+      var single = n <= 0x10ff || (n >= 0x2000 && n <= 0x200d) ||
+        (n >= 0x2010 && n <= 0x201f) || (n >= 0x2032 && n <= 0x2037);
+      return total + (single ? 1 : 2);
+    }, 0);
+  }
+
+  function shorten(text, limit) {
+    if (weight(text) <= limit) return text;
+    var remaining = limit - weight('…');
+    var prefix = '';
+    for (var char of text) {
+      remaining -= weight(char);
+      if (remaining < 0) break;
+      prefix += char;
+    }
+    var words = prefix.replace(/\s+\S*$/, '').trimEnd();
+    if (/\s/.test(text[prefix.length])) words = prefix.trimEnd();
+    return (words || prefix) + '…';
+  }
+
+  var character = shorten(entry.character, 275);
+  return { quote: shorten(entry.quote, 280 - weight('\n\n-' + character)), character: character };
+}
+
 $(function(){
   'use strict';
   var quoteOutput = document.querySelector("#quoteOutput");
@@ -76,7 +106,7 @@ $(function(){
       success: function(data) {
         var randomIndex = Math.floor(Math.random() * data.length);
         var quote = [data[randomIndex]];
-        tweetQuote = tweetifyQuote(quote);
+        tweetQuote = tweetifyQuote([quoteForPost(quote[0])]);
         typeWrite(quote);
       }
     });
