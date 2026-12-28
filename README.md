@@ -7,11 +7,9 @@ This is a browser-based app I originally created while going through the freeCod
 
 ## How to Use
 
-This app is incredibly simple! 
+Click **Generate Quote** or press **R**. Once a quote is available, click **Post Quote** or press **P** or **T** to open a draft on X. Nothing is posted automatically.
 
-1. Pull up the live demo. 
-2. To generate a quote, you simply click on the icon that says (wait for it!) "Generate Quote." The API server seems to shut down if it's not pinged for a while, so you may have to try a couple of times before you get a quote response.
-3. Once the quote is displayed, a "Tweet Quote" button appears which allows you to - that's right! - tweet the quote.
+The terminal keeps previous quotes until you reload or clear it. Type **clear** and press Enter to reset the terminal, including any pending request. You can also focus the command field and enter `generate`, `post` or `clear`.
 
 ## Release History
 

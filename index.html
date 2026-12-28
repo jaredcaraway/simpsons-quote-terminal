@@ -20,6 +20,11 @@
   <link rel="mask-icon" href="safari-pinned-tab.svg" color="#ffd90f">
   <meta name="msapplication-TileColor" content="#ffd90f">
   <meta name="theme-color" content="#ffd90f">
+  <style>
+    #text-area { max-height: calc(100% - 25px); overflow-y: auto; }
+    #quoteHistory, #quoteOutput { white-space: pre-line; }
+    #command { background: transparent; color: inherit; border: 0; width: 20ch; }
+  </style>
 </head>
 
 <body>
@@ -47,10 +52,15 @@
     </div>
     <!-- title bar -->
     <div id="text-area">
+      <div id="quoteHistory"></div>
       <span id="user-text">bart@whyYouLittle</span>:
       <span id="path">~/simpsons/quote/terminal</span>$&nbsp;
       <span id="quoteOutput"></span>
       <div id="cursor" class="cursorOn"></div>
+      <br>
+      <label for="command">$</label>
+      <input id="command" type="text" aria-label="Terminal command" autocomplete="off"
+             placeholder="generate, post, clear">
     </div>
     <!-- text-area -->
   </div>
