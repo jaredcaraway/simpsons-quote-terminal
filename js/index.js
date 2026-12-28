@@ -5,6 +5,8 @@ $(function(){
   var twitterButton = document.querySelector("#twitterButton");
   var cursor = document.querySelector("#cursor");
   var tweetQuote;
+  var loadingTimer;
+  var typingTimer;
 
   twitterButton.addEventListener("click", function() {
     if (tweetQuote === undefined) {
@@ -36,10 +38,10 @@ $(function(){
         if ('.!?,'.indexOf(char) !== -1) {
           delay += 200; // pause after punctuation
         }
-        setTimeout(typeChar, delay);
+        typingTimer = setTimeout(typeChar, delay);
       } else {
         // Quote done — pause then type attribution
-        setTimeout(function() {
+        typingTimer = setTimeout(function() {
           quoteOutput.innerHTML += '<br>';
           var attrIndex = 0;
           function typeAttr() {
@@ -47,7 +49,7 @@ $(function(){
               quoteOutput.innerHTML += attribution[attrIndex];
               attrIndex++;
               var delay = Math.floor(Math.random() * 50) + 30;
-              setTimeout(typeAttr, delay);
+              typingTimer = setTimeout(typeAttr, delay);
             } else {
               showTweetButton();
             }
@@ -69,11 +71,34 @@ $(function(){
     $( twitterButton ).fadeIn(2000);
   }
   
+  function stopLoading() {
+    clearInterval(loadingTimer);
+    loadingTimer = undefined;
+  }
+
+  function showLoadError() {
+    stopLoading();
+    quoteOutput.textContent = 'Could not load a quote. Please try again.';
+  }
+
   generateButton.addEventListener("click", function() {
+    if (loadingTimer !== undefined) return;
+
+    // Stop the previous quote from typing over the loading message.
+    clearTimeout(typingTimer);
+    quoteOutput.textContent = 'Generating quote';
+    loadingTimer = setInterval(function() {
+      quoteOutput.textContent += '.';
+    }, 1000);
+
     $.ajax({
       url: "quotes.json",
       type: "GET",
+      dataType: "json",
+      error: showLoadError,
       success: function(data) {
+        if (!Array.isArray(data) || !data.length) return showLoadError();
+        stopLoading();
         var randomIndex = Math.floor(Math.random() * data.length);
         var quote = [data[randomIndex]];
         tweetQuote = tweetifyQuote(quote);
